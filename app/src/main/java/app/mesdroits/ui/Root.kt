@@ -14,15 +14,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +57,8 @@ fun Root(vm: AppViewModel) {
     CompositionLocalProvider(LocalContentColor provides c.onBackground, LocalTextStyle provides MaterialTheme.typography.bodyLarge) {
         BoxWithConstraints(Modifier.fillMaxSize().background(c.background)) {
             val wide = maxWidth >= 840.dp
-            Row(Modifier.fillMaxSize()) {
+            // En paysage, l'encoche et les boutons du téléphone sont sur les côtés
+            Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
                 if (wide) SideTabs(vm)
                 // Un écran ouvert arrive de la droite et repart par là, comme une feuille posée sur l'autre
                 AnimatedContent(Place(vm.stack.size, vm.screen, vm.tab), Modifier.weight(1f).fillMaxHeight().then(if (atHome && !wide) Modifier.glassSource(behind) else Modifier),

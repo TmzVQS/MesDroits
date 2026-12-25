@@ -39,20 +39,19 @@ object Deadlines {
     fun check(context: Context) {
         val store = (context.applicationContext as MesDroitsApp).store
         val list = due(store.requests.value, store.notified, LocalDate.now())
-        if (list.isEmpty()) return
-        if (canNotify(context)) {
-            val nm = context.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Délais dépassés", NotificationManager.IMPORTANCE_DEFAULT))
-            list.forEach { r ->
-                val open = PendingIntent.getActivity(context, r.id.hashCode(),
-                    Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_REQUEST, r.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                nm.notify(r.id.hashCode(), NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_notif).setColor(context.getColor(R.color.icon_background))
-                    .setContentTitle("${r.org} n'a pas répondu à temps")
-                    .setContentText("Demande « ${r.right.title} » : tu peux relancer, puis saisir la CNIL.")
-                    .setContentIntent(open).setAutoCancel(true).build())
-            }
+        // Pas encore autorisé : rien n'est marqué comme prévenu, on préviendra dès que ce sera permis
+        if (list.isEmpty() || !canNotify(context)) return
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Délais dépassés", NotificationManager.IMPORTANCE_DEFAULT))
+        list.forEach { r ->
+            val open = PendingIntent.getActivity(context, r.id.hashCode(),
+                Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_REQUEST, r.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.notify(r.id.hashCode(), NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notif).setColor(context.getColor(R.color.icon_background))
+                .setContentTitle("${r.org} n'a pas répondu à temps")
+                .setContentText("Demande « ${r.right.title} » : tu peux relancer, puis saisir la CNIL.")
+                .setContentIntent(open).setAutoCancel(true).build())
         }
         store.notified = store.notified + list.map { it.id + ":" + it.deadline }
     }

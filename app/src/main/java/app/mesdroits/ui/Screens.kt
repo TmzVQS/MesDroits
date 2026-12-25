@@ -279,10 +279,10 @@ fun DetailScreen(vm: AppViewModel, id: String) {
     val context = LocalContext.current
     val today = LocalDate.now()
     val c = MaterialTheme.colorScheme
-    var sending by remember { mutableStateOf(false) }
-    var closing by remember { mutableStateOf<Status?>(null) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf(false) }
+    var sending by rememberSaveable { mutableStateOf(false) }
+    var closing by rememberSaveable { mutableStateOf<Status?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     var showReminder by rememberSaveable { mutableStateOf(false) }
     val letter = if (showReminder) Letters.reminder(r, me, today) else Letters.request(r, me, if (r.sent != null) r.sent else today)
 
@@ -442,9 +442,9 @@ private fun CnilText(r: Request, me: Identity, color: Color) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SentDialog(email: Boolean, onDismiss: () -> Unit, onDone: (Channel, LocalDate) -> Unit) {
-    var channel by remember { mutableStateOf(if (email) Channel.EMAIL else Channel.POST) }
-    var pick by remember { mutableStateOf(false) }
-    var day by remember { mutableStateOf(LocalDate.now()) }
+    var channel by rememberSaveable { mutableStateOf(if (email) Channel.EMAIL else Channel.POST) }
+    var pick by rememberSaveable { mutableStateOf(false) }
+    var day by rememberSaveable { mutableStateOf(LocalDate.now()) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Demande envoyée") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -468,7 +468,7 @@ private fun SentDialog(email: Boolean, onDismiss: () -> Unit, onDone: (Channel, 
 
 @Composable
 private fun CloseDialog(r: Request, status: Status, onDismiss: () -> Unit, onDone: (String) -> Unit) {
-    var notes by remember { mutableStateOf(r.notes) }
+    var notes by rememberSaveable { mutableStateOf(r.notes) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(status.label) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -482,10 +482,10 @@ private fun CloseDialog(r: Request, status: Status, onDismiss: () -> Unit, onDon
 
 @Composable
 private fun EditDialog(r: Request, onDismiss: () -> Unit, onDone: (Request) -> Unit) {
-    var org by remember { mutableStateOf(r.org) }
-    var contact by remember { mutableStateOf(r.contact) }
-    var customer by remember { mutableStateOf(r.customerId) }
-    var details by remember { mutableStateOf(r.details) }
+    var org by rememberSaveable { mutableStateOf(r.org) }
+    var contact by rememberSaveable { mutableStateOf(r.contact) }
+    var customer by rememberSaveable { mutableStateOf(r.customerId) }
+    var details by rememberSaveable { mutableStateOf(r.details) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Modifier") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -536,7 +536,7 @@ fun ProfileScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
     val side = Modifier.padding(horizontal = 16.dp)
-    var look by remember { mutableStateOf(false) }
+    var look by rememberSaveable { mutableStateOf(false) }
     TitledList("Profil", again = vm.tabAgain, spacing = 22.dp) {
         item {
             ScreenTitle("Profil")
