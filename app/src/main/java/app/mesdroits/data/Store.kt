@@ -24,6 +24,11 @@ class Store(context: Context) {
         get() = prefs.getBoolean("maj_auto", true)
         set(v) { prefs.edit().putBoolean("maj_auto", v).apply() }
 
+    /** Apparence : « auto », « light » ou « dark ». */
+    var theme: String
+        get() = prefs.getString("apparence", null)?.takeIf { it == "light" || it == "dark" } ?: "auto"
+        set(v) { prefs.edit().putString("apparence", v).apply() }
+
     /** Demandes dont l'échéance dépassée a déjà été notifiée. */
     var notified: Set<String>
         get() = prefs.getStringSet("notifiees", emptySet()).orEmpty()

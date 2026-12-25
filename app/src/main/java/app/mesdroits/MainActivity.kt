@@ -5,21 +5,22 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.mesdroits.data.Deadlines
 import app.mesdroits.ui.AppViewModel
-import app.mesdroits.ui.MesDroitsTheme
+import app.mesdroits.ui.DarkColors
+import app.mesdroits.ui.DroitsType
+import app.mesdroits.ui.LightColors
 import app.mesdroits.ui.Root
 
 class MainActivity : ComponentActivity() {
@@ -32,7 +33,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handle(intent)
         setContent {
-            MesDroitsTheme {
+            val dark = when (vm.theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+            LaunchedEffect(dark) {
+                val clear = android.graphics.Color.TRANSPARENT
+                val bars = SystemBarStyle.auto(clear, clear) { dark }
+                enableEdgeToEdge(bars, bars)
+            }
+            MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = DroitsType) {
                 val list by vm.store.requests.collectAsStateWithLifecycle()
                 val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
                 // Les notifications ne servent qu'aux délais : on ne les demande qu'une fois une demande envoyée
@@ -40,8 +47,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(waiting) {
                     if (waiting && Build.VERSION.SDK_INT >= 33 && !Deadlines.canNotify(this@MainActivity)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
-                BackHandler(enabled = vm.stack.size > 1) { vm.back() }
-                Box(Modifier.fillMaxSize()) { Root(vm) }
+                Root(vm)
             }
         }
     }

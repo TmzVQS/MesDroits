@@ -48,7 +48,7 @@ object Deadlines {
                     Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_REQUEST, r.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 nm.notify(r.id.hashCode(), NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.drawable.ic_notif)
+                    .setSmallIcon(R.drawable.ic_notif).setColor(context.getColor(R.color.icon_background))
                     .setContentTitle("${r.org} n'a pas répondu à temps")
                     .setContentText("Demande « ${r.right.title} » : tu peux relancer, puis saisir la CNIL.")
                     .setContentIntent(open).setAutoCancel(true).build())

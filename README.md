@@ -10,6 +10,7 @@ Appli Android pour exercer ses droits sur ses données personnelles (RGPD), sans
 - **La lettre est écrite pour toi**, avec ton identité, ton identifiant chez l'organisme et tes précisions, d'après le RGPD et les modèles de la CNIL : envoi par mail, copie, ou PDF à imprimer pour un recommandé.
 - **Le délai est suivi** : un mois après l'envoi (trois si l'organisme annonce une prolongation, article 12.3). Une notification prévient quand il est dépassé.
 - **Relance et CNIL** : lettre de relance qui reprend la demande initiale, puis résumé prêt à copier pour une plainte en ligne sur cnil.fr.
+- **Clair ou sombre** : l'appli suit le réglage du téléphone, ou celui choisi dans Profil › Apparence.
 
 Tes demandes et ton identité restent sur le téléphone (exclues des sauvegardes d'Android). L'appli ne se connecte à Internet que pour chercher ses propres mises à jour sur GitHub.
 
@@ -17,7 +18,7 @@ Ce n'est pas un avis juridique.
 
 ## Installer
 
-Télécharger l'APK de la [dernière version](https://github.com/TmzVQS/MesDroits/releases/latest). Les mises à jour se font ensuite depuis l'appli (À propos).
+Télécharger l'APK de la [dernière version](https://github.com/TmzVQS/MesDroits/releases/latest). Les mises à jour se font ensuite depuis l'appli (Profil, puis « Mises à jour et à propos »).
 
 ## Compiler
 

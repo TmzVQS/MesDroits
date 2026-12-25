@@ -7,7 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -33,6 +37,9 @@ sealed interface Screen {
     data object About : Screen
 }
 
+/** Les onglets de la barre du bas. */
+enum class Tab(val label: String) { REQUESTS("Demandes"), PROFILE("Profil") }
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     val app = application as MesDroitsApp
     val store get() = app.store
@@ -40,9 +47,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val stack = mutableStateListOf<Screen>(Screen.Home)
     val screen: Screen get() = stack.last()
-    fun push(s: Screen) { stack += s }
+    fun push(s: Screen) { if (stack.last() != s) stack += s }
+    /** Referme les écrans ouverts par-dessus les onglets. */
+    fun home() { while (stack.size > 1) stack.removeAt(stack.lastIndex) }
+
+    var tab by mutableStateOf(Tab.REQUESTS)
+    /** Compte les appuis sur l'onglet déjà ouvert : la liste remonte en haut. */
+    var tabAgain by mutableIntStateOf(0)
+        private set
+    fun selectTab(t: Tab) { if (tab == t) tabAgain++ else tab = t }
+
+    /** Apparence choisie : « auto » (suit le téléphone), « light » ou « dark ». */
+    var theme by mutableStateOf(app.store.theme)
+        private set
+    fun chooseTheme(t: String) { app.store.theme = t; theme = t }
+
     fun back(): Boolean = if (stack.size > 1) { stack.removeAt(stack.lastIndex); true } else false
-    fun open(id: String) { while (stack.size > 1) stack.removeAt(stack.lastIndex); stack += Screen.Detail(id) }
+    fun open(id: String) { home(); tab = Tab.REQUESTS; stack += Screen.Detail(id) }
 
     fun create(right: Right, org: String, contact: String, customerId: String, details: String) {
         val r = store.create(right, org, contact, customerId, details)
